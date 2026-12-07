@@ -1,4 +1,5 @@
 import { addDays, toDateString } from "@/lib/dates";
+import { readAllRows } from "@/lib/read/all-rows";
 import type { ReaderClient } from "@/lib/supabase/types";
 
 export type CompanyVisit = {
@@ -37,13 +38,16 @@ export async function readCompanyVisits(
   start: string,
   end: string,
 ): Promise<Readable<CompanyVisit>> {
-  const { data, error } = await supabase
-    .from("rb2b_visitors")
-    .select("company, title, captured_url, referrer, captured_at")
-    .eq("site_id", siteId)
-    .gte("captured_at", `${start}T00:00:00Z`)
-    .lt("captured_at", endExclusive(end))
-    .order("captured_at", { ascending: false });
+  const { data, error } = await readAllRows(
+    supabase
+      .from("rb2b_visitors")
+      .select("company, title, captured_url, referrer, captured_at")
+      .eq("site_id", siteId)
+      .gte("captured_at", `${start}T00:00:00Z`)
+      .lt("captured_at", endExclusive(end))
+      .order("captured_at", { ascending: false })
+      .order("id", { ascending: false }),
+  );
   if (error) return { available: false, reason: `RB2B visits could not be read: ${error.message}` };
   return { available: true, rows: (data ?? []) as CompanyVisit[] };
 }
@@ -56,15 +60,18 @@ export async function readFormCaptures(
   end: string,
 ): Promise<Readable<FormCaptureRow>> {
   const bare = domain.replace(/^www\./, "");
-  const { data, error } = await supabase
-    .from("form_captures")
-    .select(
-      "form_id, intent, page_url, utm_source, utm_medium, utm_campaign, submitted_at, received_at",
-    )
-    .in("site_domain", [bare, `www.${bare}`])
-    .gte("received_at", `${start}T00:00:00Z`)
-    .lt("received_at", endExclusive(end))
-    .order("received_at", { ascending: false });
+  const { data, error } = await readAllRows(
+    supabase
+      .from("form_captures")
+      .select(
+        "form_id, intent, page_url, utm_source, utm_medium, utm_campaign, submitted_at, received_at",
+      )
+      .in("site_domain", [bare, `www.${bare}`])
+      .gte("received_at", `${start}T00:00:00Z`)
+      .lt("received_at", endExclusive(end))
+      .order("received_at", { ascending: false })
+      .order("id", { ascending: false }),
+  );
   if (error) {
     const denied = error.code === "42501" || /permission denied/i.test(error.message);
     return {

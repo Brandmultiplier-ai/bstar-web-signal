@@ -6,6 +6,7 @@ import { addDays, inclusiveDays, toDateString } from "@/lib/dates";
 import { delta, inWindow, movers, previousWindow, sumBy, type Window } from "@/lib/read/compare";
 import { buildInsights } from "@/lib/read/insights";
 import { readCompanyVisits, readFormCaptures } from "@/lib/read/leads";
+import { readAllRows } from "@/lib/read/all-rows";
 import { parseRange, readAllFreshness, requireReader, requireSiteId } from "@/lib/read/request";
 import { readJson, startTimer } from "@/lib/read/respond";
 
@@ -58,42 +59,63 @@ export async function GET(request: Request) {
 
   const [ga4Daily, ga4Pages, ga4Channels, gscDaily, gscQueries, clarityDaily, bookings, visits, forms, freshness] =
     await Promise.all([
-      supabase
-        .from("ga4_daily")
-        .select("date, sessions, users")
-        .eq("site_id", siteId)
-        .gte("date", span.start)
-        .lte("date", span.end),
-      supabase
-        .from("ga4_page_daily")
-        .select("date, page_path, pageviews")
-        .eq("site_id", siteId)
-        .gte("date", span.start)
-        .lte("date", span.end),
-      supabase
-        .from("ga4_channel_daily")
-        .select("date, channel, sessions")
-        .eq("site_id", siteId)
-        .gte("date", span.start)
-        .lte("date", span.end),
-      supabase
-        .from("gsc_daily")
-        .select("date, clicks, impressions, avg_position")
-        .eq("site_id", siteId)
-        .gte("date", span.start)
-        .lte("date", span.end),
-      supabase
-        .from("gsc_query_daily")
-        .select("date, query, clicks")
-        .eq("site_id", siteId)
-        .gte("date", span.start)
-        .lte("date", span.end),
-      supabase
-        .from("clarity_daily")
-        .select("date, sessions, rage_click_pct, dead_click_pct")
-        .eq("clarity_project_id", clarity_project_id ?? "")
-        .gte("date", span.start)
-        .lte("date", span.end),
+      readAllRows(
+        supabase
+          .from("ga4_daily")
+          .select("date, sessions, users")
+          .eq("site_id", siteId)
+          .gte("date", span.start)
+          .lte("date", span.end)
+          .order("date"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_page_daily")
+          .select("date, page_path, pageviews")
+          .eq("site_id", siteId)
+          .gte("date", span.start)
+          .lte("date", span.end)
+          .order("date")
+          .order("page_path"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_channel_daily")
+          .select("date, channel, sessions")
+          .eq("site_id", siteId)
+          .gte("date", span.start)
+          .lte("date", span.end)
+          .order("date")
+          .order("channel"),
+      ),
+      readAllRows(
+        supabase
+          .from("gsc_daily")
+          .select("date, clicks, impressions, avg_position")
+          .eq("site_id", siteId)
+          .gte("date", span.start)
+          .lte("date", span.end)
+          .order("date"),
+      ),
+      readAllRows(
+        supabase
+          .from("gsc_query_daily")
+          .select("date, query, clicks")
+          .eq("site_id", siteId)
+          .gte("date", span.start)
+          .lte("date", span.end)
+          .order("date")
+          .order("query"),
+      ),
+      readAllRows(
+        supabase
+          .from("clarity_daily")
+          .select("date, sessions, rage_click_pct, dead_click_pct")
+          .eq("clarity_project_id", clarity_project_id ?? "")
+          .gte("date", span.start)
+          .lte("date", span.end)
+          .order("date"),
+      ),
       readClassifiedBookings(supabase),
       readCompanyVisits(supabase, siteId, span.start, span.end),
       readFormCaptures(supabase, domain, span.start, span.end),

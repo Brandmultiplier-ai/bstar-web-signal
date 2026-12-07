@@ -1,4 +1,5 @@
 import { addDays, toDateString } from "@/lib/dates";
+import { readAllRows } from "@/lib/read/all-rows";
 import { overviewTldr } from "@/lib/summaries";
 import { countryCentroid, flagEmoji } from "@/lib/countries";
 import type { ClarityPageDaily, Ga4EventKey } from "@/lib/database.types";
@@ -120,45 +121,71 @@ export async function buildWebsiteData(
   // One query per table across both periods, split in memory afterwards.
   const [daily, pages, sources, countries, keyEvents, clarityPages] =
     await Promise.all([
-    supabase
-      .from("ga4_daily")
-      .select("date, sessions, bounce_rate")
-      .eq("site_id", args.siteId)
-      .gte("date", fullStart)
-      .lte("date", fullEnd)
-      .order("date"),
-    supabase
-      .from("ga4_page_daily")
-      .select("date, page_path, sessions")
-      .eq("site_id", args.siteId)
-      .gte("date", current.start)
-      .lte("date", current.end),
-    supabase
-      .from("ga4_source_daily")
-      .select("date, source, sessions")
-      .eq("site_id", args.siteId)
-      .gte("date", current.start)
-      .lte("date", current.end),
-    supabase
-      .from("ga4_country_daily")
-      .select("date, country_code, country_name, sessions")
-      .eq("site_id", args.siteId)
-      .gte("date", fullStart)
-      .lte("date", fullEnd),
-    supabase
-      .from("ga4_key_events_daily")
-      .select("date, event_key, count")
-      .eq("site_id", args.siteId)
-      .gte("date", current.start)
-      .lte("date", current.end),
+    readAllRows(
+      supabase
+        .from("ga4_daily")
+        .select("date, sessions, bounce_rate")
+        .eq("site_id", args.siteId)
+        .gte("date", fullStart)
+        .lte("date", fullEnd)
+        .order("date"),
+    ),
+    readAllRows(
+      supabase
+        .from("ga4_page_daily")
+        .select("date, page_path, sessions")
+        .eq("site_id", args.siteId)
+        .gte("date", current.start)
+        .lte("date", current.end)
+        .order("date")
+        .order("page_path"),
+    ),
+    readAllRows(
+      supabase
+        .from("ga4_source_daily")
+        .select("date, source, sessions")
+        .eq("site_id", args.siteId)
+        .gte("date", current.start)
+        .lte("date", current.end)
+        .order("date")
+        .order("source")
+        .order("medium"),
+    ),
+    readAllRows(
+      supabase
+        .from("ga4_country_daily")
+        .select("date, country_code, country_name, sessions")
+        .eq("site_id", args.siteId)
+        .gte("date", fullStart)
+        .lte("date", fullEnd)
+        .order("date")
+        .order("country_code"),
+    ),
+    readAllRows(
+      supabase
+        .from("ga4_key_events_daily")
+        .select("date, event_key, count")
+        .eq("site_id", args.siteId)
+        .gte("date", current.start)
+        .lte("date", current.end)
+        .order("date")
+        .order("event_key")
+        .order("page_path")
+        .order("placement"),
+    ),
     args.clarityProjectId
-      ? supabase
-          .from("clarity_page_daily")
-          .select("*")
-          .eq("clarity_project_id", args.clarityProjectId)
-          .eq("site_id", args.siteId)
-          .gte("date", fullStart)
-          .lte("date", fullEnd)
+      ? readAllRows(
+          supabase
+            .from("clarity_page_daily")
+            .select("*")
+            .eq("clarity_project_id", args.clarityProjectId)
+            .eq("site_id", args.siteId)
+            .gte("date", fullStart)
+            .lte("date", fullEnd)
+            .order("date")
+            .order("host")
+            .order("page_path"),
+        )
       : Promise.resolve({ data: [], error: null }),
   ]);
 

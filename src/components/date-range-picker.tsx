@@ -47,7 +47,7 @@ function monthGrid({ year, month }: Month): Array<string | null> {
  * the end and applies the range straight away.
  */
 export function DateRangePicker() {
-  const { rangeDays, allTime, customStart, customEnd, setRangeDays, setCustomRange } =
+  const { rangeDays, allTime, customStart, customEnd, setRangeDays, setAllTime, setCustomRange } =
     useDashboardStore();
   const filter = dateFilterFromStore({ rangeDays, allTime, customStart, customEnd });
   const current = dateFilterWindow(filter);
@@ -105,6 +105,12 @@ export function DateRangePicker() {
   }, [pendingStart, hovered, current]);
 
   const presetActive = (days: number) => !customStart && !allTime && rangeDays === days;
+  const chipClass = (active: boolean) =>
+    `rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${
+      active
+        ? "border-[var(--nos-accent-border)] bg-white/10 text-white"
+        : "border-[var(--border)] text-[var(--nos-text-secondary)] hover:border-[var(--nos-accent-border)] hover:text-white"
+    }`;
 
   return (
     <div ref={rootRef} className="relative flex flex-wrap items-center justify-end gap-2">
@@ -118,15 +124,22 @@ export function DateRangePicker() {
               setRangeDays(days);
               setOpen(false);
             }}
-            className={`rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${
-              presetActive(days)
-                ? "border-[var(--nos-accent-border)] bg-white/10 text-white"
-                : "border-[var(--border)] text-[var(--nos-text-secondary)] hover:border-[var(--nos-accent-border)] hover:text-white"
-            }`}
+            className={chipClass(presetActive(days))}
           >
             {days} days
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={allTime}
+          onClick={() => {
+            setAllTime();
+            setOpen(false);
+          }}
+          className={chipClass(allTime)}
+        >
+          All time
+        </button>
       </div>
       <button
         type="button"

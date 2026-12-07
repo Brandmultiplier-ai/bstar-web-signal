@@ -1,4 +1,5 @@
 import { classifyBookings, type ClassifiedBooking, type StoredBooking } from "@/lib/calendly-taxonomy";
+import { readAllRows } from "@/lib/read/all-rows";
 import type { ReaderClient } from "@/lib/supabase/types";
 
 /** Only the columns the taxonomy reads. */
@@ -12,7 +13,9 @@ const BOOKING_COLUMNS =
 export async function readClassifiedBookings(
   supabase: ReaderClient,
 ): Promise<{ rows: ClassifiedBooking[]; error: string | null }> {
-  const { data, error } = await supabase.from("calendly_bookings").select(BOOKING_COLUMNS);
+  const { data, error } = await readAllRows(
+    supabase.from("calendly_bookings").select(BOOKING_COLUMNS).order("calendly_uri"),
+  );
   if (error) return { rows: [], error: error.message };
   return { rows: classifyBookings((data ?? []) as StoredBooking[]), error: null };
 }

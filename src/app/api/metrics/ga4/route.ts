@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { GA4_KEY_EVENTS } from "@/lib/sources";
+import { readAllRows } from "@/lib/read/all-rows";
 import { parseRange, readFreshness, requireReader, requireSiteId } from "@/lib/read/request";
 import { readJson, startTimer } from "@/lib/read/respond";
 import type { Ga4EventKey } from "@/lib/database.types";
@@ -26,63 +27,100 @@ export async function GET(request: Request) {
 
   const [daily, pages, sources, keyEvents, devices, channels, countries, landings, os, freshness] =
     await Promise.all([
-      supabase
-        .from("ga4_daily")
-        .select(
-          "date, sessions, users, pageviews, new_users, engaged_sessions, bounce_rate, avg_session_duration",
-        )
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end)
-        .order("date"),
-      supabase
-        .from("ga4_page_daily")
-        .select("page_path, pageviews, sessions, users, engaged_sessions, bounce_rate, avg_session_duration")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
-      supabase
-        .from("ga4_source_daily")
-        .select("source, medium, sessions, users")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
-      supabase
-        .from("ga4_key_events_daily")
-        .select("event_key, page_path, placement, count")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
-      supabase
-        .from("ga4_device_daily")
-        .select("device, sessions")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
-      supabase
-        .from("ga4_channel_daily")
-        .select("channel, sessions")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
-      supabase
-        .from("ga4_country_daily")
-        .select("country_name, sessions")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
-      supabase
-        .from("ga4_landing_daily")
-        .select("page_path, sessions, users, bounce_rate, avg_session_duration, engaged_sessions")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
-      supabase
-        .from("ga4_os_daily")
-        .select("os, sessions")
-        .eq("site_id", siteId)
-        .gte("date", range.start)
-        .lte("date", range.end),
+      readAllRows(
+        supabase
+          .from("ga4_daily")
+          .select(
+            "date, sessions, users, pageviews, new_users, engaged_sessions, bounce_rate, avg_session_duration",
+          )
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_page_daily")
+          .select("page_path, pageviews, sessions, users, engaged_sessions, bounce_rate, avg_session_duration")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("page_path"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_source_daily")
+          .select("source, medium, sessions, users")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("source")
+          .order("medium"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_key_events_daily")
+          .select("event_key, page_path, placement, count")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("event_key")
+          .order("page_path")
+          .order("placement"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_device_daily")
+          .select("device, sessions")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("device"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_channel_daily")
+          .select("channel, sessions")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("channel"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_country_daily")
+          .select("country_name, sessions")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("country_code"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_landing_daily")
+          .select("page_path, sessions, users, bounce_rate, avg_session_duration, engaged_sessions")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("page_path"),
+      ),
+      readAllRows(
+        supabase
+          .from("ga4_os_daily")
+          .select("os, sessions")
+          .eq("site_id", siteId)
+          .gte("date", range.start)
+          .lte("date", range.end)
+          .order("date")
+          .order("os"),
+      ),
       readFreshness(supabase, "ga4"),
     ]);
   timer.mark("db");

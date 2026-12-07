@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { readAllRows } from "@/lib/read/all-rows";
 import { parseRange, readFreshness, requireReader, requireSiteId } from "@/lib/read/request";
 import { readJson, startTimer } from "@/lib/read/respond";
 
@@ -40,19 +41,25 @@ export async function GET(request: Request) {
   const { supabase } = auth;
 
   const [daily, queries, indexStatus, indexTrend, freshness] = await Promise.all([
-    supabase
-      .from("gsc_daily")
-      .select("date, clicks, impressions, ctr, avg_position")
-      .eq("site_id", siteId)
-      .gte("date", range.start)
-      .lte("date", range.end)
-      .order("date"),
-    supabase
-      .from("gsc_query_daily")
-      .select("date, query, clicks, impressions, avg_position")
-      .eq("site_id", siteId)
-      .gte("date", range.start)
-      .lte("date", range.end),
+    readAllRows(
+      supabase
+        .from("gsc_daily")
+        .select("date, clicks, impressions, ctr, avg_position")
+        .eq("site_id", siteId)
+        .gte("date", range.start)
+        .lte("date", range.end)
+        .order("date"),
+    ),
+    readAllRows(
+      supabase
+        .from("gsc_query_daily")
+        .select("date, query, clicks, impressions, avg_position")
+        .eq("site_id", siteId)
+        .gte("date", range.start)
+        .lte("date", range.end)
+        .order("date")
+        .order("query"),
+    ),
     // Coverage is a snapshot rather than a series, so take the newest one we
     // have rather than filtering it to the selected range.
     supabase
@@ -62,13 +69,15 @@ export async function GET(request: Request) {
       .order("date", { ascending: false })
       .limit(1)
       .maybeSingle(),
-    supabase
-      .from("gsc_index_status")
-      .select("date, indexed_count, not_indexed_count")
-      .eq("site_id", siteId)
-      .gte("date", range.start)
-      .lte("date", range.end)
-      .order("date"),
+    readAllRows(
+      supabase
+        .from("gsc_index_status")
+        .select("date, indexed_count, not_indexed_count")
+        .eq("site_id", siteId)
+        .gte("date", range.start)
+        .lte("date", range.end)
+        .order("date"),
+    ),
     readFreshness(supabase, "gsc"),
   ]);
   timer.mark("db");

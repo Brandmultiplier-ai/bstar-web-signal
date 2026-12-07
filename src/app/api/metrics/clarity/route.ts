@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { readAllRows } from "@/lib/read/all-rows";
 import { parseRange, readFreshness, requireReader } from "@/lib/read/request";
 import { readJson, startTimer } from "@/lib/read/respond";
 
@@ -54,7 +55,7 @@ export async function GET(request: Request) {
         .lte("date", range.end)
         .order("date");
       if (siteId) query = query.eq("clarity_project_id", projectId ?? "");
-      return query;
+      return readAllRows(query.order("date"));
     })(),
     (() => {
       let query = supabase
@@ -76,7 +77,7 @@ export async function GET(request: Request) {
             ? query.eq("clarity_project_id", "")
             : query.in("clarity_project_id", projectIds);
       }
-      return query;
+      return readAllRows(query.order("date").order("host").order("page_path"));
     })(),
     (() => {
       let query = supabase
@@ -85,7 +86,7 @@ export async function GET(request: Request) {
         .gte("date", range.start)
         .lte("date", range.end);
       if (siteId) query = query.eq("clarity_project_id", projectId ?? "");
-      return query;
+      return readAllRows(query.order("date").order("dimension").order("key"));
     })(),
     supabase
       .from("sites")

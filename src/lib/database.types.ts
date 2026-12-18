@@ -12,7 +12,11 @@ export type Ga4EventKey =
   | "form_submission"
   | "calculator_completion"
   | "gate_open"
-  | "vsl_play";
+  | "vsl_play"
+  | "gate_view"
+  | "form_start"
+  | "form_success"
+  | "form_error";
 
 export type Site = {
   id: string;

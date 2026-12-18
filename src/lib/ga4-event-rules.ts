@@ -21,6 +21,19 @@ export const GA4_EVENT_RULES: Record<string, Ga4EventRule> = {
     requiredDimensions: ["form_id"],
     comment: "Drop form_submit hits that did not name which form fired.",
   },
+  form_start: {
+    requiredDimensions: ["form_id"],
+    comment:
+      "GA4 Enhanced Measurement also sends form_start with no form_id. Count only the site's own events.",
+  },
+  form_success: {
+    requiredDimensions: ["form_id"],
+    comment: "A confirmed lead always names its form. Rows without form_id are not ours.",
+  },
+  form_error: {
+    requiredDimensions: ["form_id"],
+    comment: "Count only form errors the site sent, which name the form.",
+  },
 };
 
 /** Data API name for an event-scoped parameter. */

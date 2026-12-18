@@ -62,6 +62,18 @@ describe("event gate", () => {
     assert.equal(gateEvent("form_submit", { form_id: "(Not Set)" }, dimensions), "exclude");
   });
 
+  it("counts form_start, form_success and form_error only when they name a form", () => {
+    for (const eventName of ["form_start", "form_success", "form_error"]) {
+      assert.equal(gateEvent(eventName, { form_id: "library_optin" }, dimensions), "count");
+      assert.equal(gateEvent(eventName, { form_id: "(not set)" }, dimensions), "exclude");
+      assert.equal(gateEvent(eventName, { form_id: "" }, dimensions), "exclude");
+    }
+  });
+
+  it("does not gate gate_view", () => {
+    assert.equal(gateEvent("gate_view", { form_id: "(not set)" }, dimensions), "count");
+  });
+
   it("keeps form_submit and says so when form_id could not be requested", () => {
     const without = dimensions.filter((name) => name !== "customEvent:form_id");
     assert.equal(gateEvent("form_submit", { form_id: "(not set)" }, without), "unfiltered");

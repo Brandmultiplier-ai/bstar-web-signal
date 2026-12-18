@@ -77,13 +77,20 @@ export const GA4_KEY_EVENTS: Record<Ga4EventKey, { gaEventName: string; label: s
     gaEventName: "calendly_outbound_click",
     label: "Calendly outbound click",
   },
-  form_submission: { gaEventName: "form_submit", label: "Form submission" },
+  // form_submit also fires from GA4 Enhanced Measurement and from the site
+  // before the lead is confirmed, so it is kept as "attempts" only. Real leads
+  // are form_success.
+  form_submission: { gaEventName: "form_submit", label: "Form submit (attempts)" },
   calculator_completion: {
     gaEventName: "calculator_completion",
     label: "Calculator completion",
   },
   gate_open: { gaEventName: "gate_open", label: "Gate open" },
   vsl_play: { gaEventName: "vsl_play", label: "VSL play" },
+  gate_view: { gaEventName: "gate_view", label: "Gate view" },
+  form_start: { gaEventName: "form_start", label: "Form start" },
+  form_success: { gaEventName: "form_success", label: "Form success (lead)" },
+  form_error: { gaEventName: "form_error", label: "Form error" },
 };
 
 /** Reverse lookup used when folding a GA4 response back into our keys. */

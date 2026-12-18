@@ -49,7 +49,18 @@ export async function fetchClarityInsights(
   });
 
   if (!response.ok) {
-    throw new Error(`Clarity API returned ${response.status} for numOfDays=${numOfDays}`);
+    // Clarity explains a 400 in the body (bad dimension, daily cap, bad token).
+    // Keep a short, token-free excerpt so the ingestion_runs row says why.
+    let detail = "";
+    try {
+      detail = (await response.text()).replace(/\s+/g, " ").trim().slice(0, 200);
+    } catch {
+      detail = "";
+    }
+    const dims = dimensions.length > 0 ? ` dimensions=${dimensions.slice(0, 3).join(",")}` : "";
+    throw new Error(
+      `Clarity API returned ${response.status} for numOfDays=${numOfDays}${dims}${detail ? `: ${detail}` : ""}`,
+    );
   }
 
   return (await response.json()) as ClarityMetric[];

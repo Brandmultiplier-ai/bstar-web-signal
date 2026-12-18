@@ -34,9 +34,11 @@ const TOP_COUNTRIES = 12;
 const FUNNEL_ORDER: Array<{ key: Ga4EventKey | "sessions"; label: string }> = [
   { key: "sessions", label: "Sessions" },
   { key: "vsl_play", label: "VSL Plays" },
-  { key: "gate_open", label: "Gate Opens" },
   { key: "calculator_completion", label: "Calculator Completions" },
-  { key: "form_submission", label: "Form Submissions" },
+  { key: "gate_view", label: "Gate Views" },
+  { key: "gate_open", label: "Gate Opens" },
+  { key: "form_start", label: "Form Starts" },
+  { key: "form_success", label: "Leads (form success)" },
   { key: "calendly_outbound_click", label: "Calendly Clicks" },
 ];
 

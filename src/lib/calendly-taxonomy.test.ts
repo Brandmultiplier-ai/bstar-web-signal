@@ -151,7 +151,7 @@ test("Storyline, Diagnostic, and Connector are split, and a cancellation is repo
   assert.equal(isAttributionGap(story), true);
 
   assert.equal(diag.conversionClass, "primary");
-  assert.equal(diag.property, "chrisrubincreativ.com");
+  assert.equal(diag.property, "brandmultiplier.ai");
   assert.equal(isHeadline(diag), true);
 
   assert.equal(partner.conversionClass, "partner");
@@ -160,4 +160,23 @@ test("Storyline, Diagnostic, and Connector are split, and a cancellation is repo
   assert.equal(cancelled.conversionClass, "primary");
   assert.equal(cancelled.cancellation, true);
   assert.equal(isHeadline(cancelled), false);
+});
+
+test("Diagnostic bookings split by utm_source: crc is chrisrubincreativ.com, everything else is brandmultiplier.ai", () => {
+  const slug = "book-crc/the-diagnostic-20-min-with-chris";
+  const rows = classifyBookings([
+    booking({ calendly_uri: "crc", event_slug: slug, event_name: "Diagnostic", invitee_email: "a@example.com", utm_source: "crc" }),
+    booking({ calendly_uri: "crc-caps", event_slug: slug, event_name: "Diagnostic", invitee_email: "b@example.com", utm_source: " CRC " }),
+    booking({ calendly_uri: "blog", event_slug: slug, event_name: "Diagnostic", invitee_email: "c@example.com", utm_source: "blog" }),
+    booking({ calendly_uri: "bm", event_slug: slug, event_name: "Diagnostic", invitee_email: "d@example.com", utm_source: "brandmultiplier" }),
+    booking({ calendly_uri: "none", event_slug: slug, event_name: "Diagnostic", invitee_email: "e@example.com", utm_source: null }),
+  ]);
+  const prop = (uri: string) => rows.find((row) => row.calendly_uri === uri)!.property;
+
+  assert.equal(prop("crc"), "chrisrubincreativ.com");
+  assert.equal(prop("crc-caps"), "chrisrubincreativ.com");
+  assert.equal(prop("blog"), "brandmultiplier.ai");
+  assert.equal(prop("bm"), "brandmultiplier.ai");
+  assert.equal(prop("none"), "brandmultiplier.ai");
+  assert.ok(rows.every((row) => row.conversionClass === "primary" && isHeadline(row)));
 });

@@ -48,7 +48,7 @@ Refresh: Clarity daily. GA4, Search Console, and Calendly every 3 days. RB2B and
 
 - Clarity facts are stored under the shared placeholder project id, and chrisrubincreativ.com's device, browser, country and source breakdowns are empty until it has its own Clarity project. Its page rows under the placeholder stop at 2026-09-23.
 - No readout table with a `date` column is more than 3 days behind 2026-11-04. Search Console daily and query rows stop at 2026-11-01. `ga4_key_events_daily`, `rb2b_visitors`, and `form_captures` are empty.
-- Primary: Storyline and Diagnostic calls. The CRC diagnostic slug counts to chrisrubincreativ.com; the other primary events count to brandmultiplier.ai.
+- Primary: Storyline and Diagnostic calls. A Diagnostic booking (`book-crc/the-diagnostic-20-min-with-chris`) counts to chrisrubincreativ.com only when `utm_source=crc`. Any other source, including no UTM, counts to brandmultiplier.ai, as do the other primary events.
 - Partner: The Connector Fit Call.
 - Relay: Quick Chat (the quick-chat event), counted as founder-relayed.
 - Excluded: tests, company-domain addresses, interviews, and any other event outside the three classes above. Reported apart from the headline.

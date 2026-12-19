@@ -53,6 +53,17 @@ export const COMPANY_DOMAINS = ["brandmultiplier.ai", "chrisrubincreativ.com"] a
 
 const CRC_DIAGNOSTIC_SLUG = "book-crc/the-diagnostic-20-min-with-chris";
 
+/**
+ * Every Diagnostic link on chrisrubincreativ.com carries utm_source=crc.
+ * Any other source, including no UTM at all (blog, /storylock-tax, direct),
+ * is a brandmultiplier.ai booking.
+ */
+export const CRC_UTM_SOURCE = "crc";
+
+function isCrcSource(utmSource: string | null | undefined): boolean {
+  return (utmSource ?? "").trim().toLowerCase() === CRC_UTM_SOURCE;
+}
+
 function normName(name: string | null): string {
   return (name ?? "")
     .trim()
@@ -83,12 +94,16 @@ export function isCompanyDomain(email: string | null): boolean {
 function matchEvent(
   name: string | null,
   slug: string | null | undefined,
+  utmSource: string | null | undefined,
 ): { conversionClass: Exclude<ConversionClass, "excluded">; property: ConversionProperty | null } | null {
   const eventName = normName(name);
   const eventSlug = normSlug(slug);
 
   if (eventSlug === CRC_DIAGNOSTIC_SLUG) {
-    return { conversionClass: "primary", property: "chrisrubincreativ.com" };
+    return {
+      conversionClass: "primary",
+      property: isCrcSource(utmSource) ? "chrisrubincreativ.com" : "brandmultiplier.ai",
+    };
   }
   if (eventSlug === "book-crc/storyline" || eventName === "what's your storyline?") {
     return { conversionClass: "primary", property: "brandmultiplier.ai" };
@@ -149,7 +164,7 @@ export function classifyBookings(rows: StoredBooking[]): ClassifiedBooking[] {
     } else if (isCompanyDomain(row.invitee_email)) {
       exclusionReason = "company-domain";
     } else {
-      const match = matchEvent(row.event_name, row.event_slug);
+      const match = matchEvent(row.event_name, row.event_slug, row.utm_source);
       if (match) {
         conversionClass = match.conversionClass;
         property = match.property;

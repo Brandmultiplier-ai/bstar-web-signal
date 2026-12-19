@@ -18,7 +18,7 @@ Do not sum `calendly_bookings`. Use `calendly_booking_classes`.
 
 - One row per scheduled event (`calendly_uri`).
 - `conversion_class` is `primary`, `partner`, `relay`, or `excluded`.
-- Primary is What's your Storyline? and the Diagnostic, including `book-crc/the-diagnostic-20-min-with-chris` once that event exists. `source_property` splits brandmultiplier.ai from chrisrubincreativ.com.
+- Primary is What's your Storyline? and the Diagnostic, including `book-crc/the-diagnostic-20-min-with-chris` once that event exists. `source_property` splits brandmultiplier.ai from chrisrubincreativ.com: Diagnostic bookings with `utm_source=crc` are chrisrubincreativ.com, all others brandmultiplier.ai.
 - Partner is The Connector Fit Call. Never add it to Primary.
 - Relay is `book-crc/quick-chat`. Rows still titled Quick Q&A are that same event under an older display name, so they are Relay. A blank UTM on Relay is expected.
 - `exclusion_reason` is `test`, `company-domain` (brandmultiplier.ai, chrisrubincreativ.com), or `outside-taxonomy`. Personal calendar entries, interviews, `book-crc/growth`, and `book-crc/resource-needs` are outside the taxonomy and are not counted.

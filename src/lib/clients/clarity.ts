@@ -1,5 +1,12 @@
 const LIVE_INSIGHTS_URL = "https://www.clarity.ms/export-data/api/v1/project-live-insights";
 
+/**
+ * Per-call cap. Without it a stalled Clarity response holds the whole route
+ * until the platform kills it at maxDuration, and the ingestion_runs row stays
+ * "running" with no error. With it the call fails fast and the run records why.
+ */
+export const CLARITY_FETCH_TIMEOUT_MS = 30_000;
+
 /** Dimensions the live-insights endpoint accepts, up to three per call. */
 export type ClarityDimension = "URL" | "Device" | "Country" | "OS" | "Browser" | "Source";
 
@@ -46,6 +53,7 @@ export async function fetchClarityInsights(
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
+    signal: AbortSignal.timeout(CLARITY_FETCH_TIMEOUT_MS),
   });
 
   if (!response.ok) {
